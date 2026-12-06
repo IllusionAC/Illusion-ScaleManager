@@ -12,6 +12,7 @@ export type ScaledText = {
 	TextLabel: TextLabel,
 	UIScale: UIScale,
 	BaseWidth: number,
+	BaseSize: UDim2,
 
 	Update: (self: ScaledText) -> (),
 	Destroy: (self: ScaledText) -> (),
@@ -24,12 +25,25 @@ local viewportConn: RBXScriptConnection? = nil
 local cameraConn: RBXScriptConnection? = nil
 local activeCount = 0
 
+local function applyScale(manager: ScaledText, viewportX: number)
+	local scale = math.max(0.05, viewportX / manager.BaseWidth)
+	local inv = 1 / scale
+	local bs = manager.BaseSize
+	manager.UIScale.Scale = scale
+	manager.TextLabel.Size = UDim2.new(
+		bs.X.Scale * inv,
+		bs.X.Offset * inv,
+		bs.Y.Scale * inv,
+		bs.Y.Offset * inv
+	)
+end
+
 local function updateAll()
 	local camera = workspace.CurrentCamera
 	if not camera then return end
 	local viewportX = camera.ViewportSize.X
 	for _, manager in pairs(ActiveManagers) do
-		manager.UIScale.Scale = viewportX / manager.BaseWidth
+		applyScale(manager, viewportX)
 	end
 end
 
@@ -71,9 +85,6 @@ local ScaleManager = {}
 --[[ 
 For Optimal results, it is recommended that the TextLabel has the following properties: 
 	textLabel.Parent:IsA("GuiObject") == true; 
-	Size == Udim2.new(0.5, 0, 0.5, 0); 
-	Position == Udim2.new(0.5, 0, 0.5, 0); 
-	AnchorPoint == Vector2.new(0.5, 0.5); 
 	TextScaled == false; 
 	BackgroundTransparency == 1 
 ]]--
@@ -86,6 +97,7 @@ function ScaleManager.new(textLabel: TextLabel, baseWidth: number?): ScaledText
 	uiScale.Parent = textLabel
 
 	local resolvedBaseWidth = if baseWidth and baseWidth > 0 then baseWidth else DEFAULT_BASE_WIDTH
+	local baseSize = textLabel.Size
 	local destroyed = false
 	local destroyingConn: RBXScriptConnection? = nil
 
@@ -93,12 +105,13 @@ function ScaleManager.new(textLabel: TextLabel, baseWidth: number?): ScaledText
 		TextLabel = textLabel,
 		UIScale = uiScale,
 		BaseWidth = resolvedBaseWidth,
+		BaseSize = baseSize,
 	} :: ScaledText
 
 	function self:Update()
 		local camera = workspace.CurrentCamera
 		if not camera then return end
-		self.UIScale.Scale = camera.ViewportSize.X / self.BaseWidth
+		applyScale(self, camera.ViewportSize.X)
 	end
 
 	function self:Destroy()

@@ -1,7 +1,1 @@
-{
-  "name": "IllusionScaleManager",
-  "className": "ModuleScript",
-  "filePaths": [
-    "src/IllusionScaleManager.luau"
-  ]
-}
+{"name":"illusion-scalemanager","className":"ModuleScript","filePaths":["src/IllusionScaleManager.luau","default.project.json"]}

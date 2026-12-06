@@ -23,7 +23,7 @@ Add `IllusionScaleManager` to your `wally.toml`:
 
 ```toml
 [dependencies]
-IllusionScaleManager = "illusionac/illusion-scalemanager@1.0.0"
+IllusionScaleManager = "illusionac/illusion-scalemanager@1.1.0"
 ```
 
 Then run `wally install` and require it from a **LocalScript**/**ClientScript**:
@@ -117,9 +117,7 @@ IMPORTANT: Make sure the TextLabel is Inside: A Frame, A TextButton...
 Also (for TextButtons), you may remove the Text already set and put it to the Label.
 You may not use TextWrapped. Adjust TextSize as you wish, it will scale !
 ```lua
-Size = UDim2.new(0.5, 0, 0.5, 0)
-Position = UDim2.new(0.5, 0, 0.5, 0)
-AnchorPoint = Vector2.new(0.5, 0.5)
-TextScaled = false
-BackgroundTransparency = 1
+textLabel.Parent:IsA("GuiObject") == true; 
+textLabel.TextScaled = false
+textLabel.BackgroundTransparency = 1
 ```
